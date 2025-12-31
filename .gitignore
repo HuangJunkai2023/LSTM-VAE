@@ -1,0 +1,42 @@
+# Dataset files (too large for GitHub)
+dataset/
+
+# Model files (large trained models)
+# models/
+# *.h5
+
+# Data files
+# *.npz
+*.mat
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Virtual environment
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# TensorBoard logs
+logs/
+
+# Generated images
+# *.png
+# *.jpg
+# *.jpeg
+
+# OS
+.DS_Store
+Thumbs.db
