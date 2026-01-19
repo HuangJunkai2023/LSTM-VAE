@@ -10,9 +10,15 @@ EMG 异常检测 - LSTM-VAE 模型训练脚本
 import os
 # 配置GPU内存增长
 os.environ['TF_FORCE_GPU_ALLOW_GROWTH'] = 'true'
+# 禁用XLA优化（避免ptxas依赖）
+os.environ['TF_XLA_FLAGS'] = '--tf_xla_enable_xla_devices=false'
+os.environ['TF_DISABLE_JIT'] = '1'
 
 import numpy as np
 import tensorflow as tf
+
+# 禁用XLA JIT编译
+tf.config.optimizer.set_jit(False)
 from tensorflow.keras.models import Model, Sequential
 from tensorflow.keras.layers import (
     LSTM, GRU, RepeatVector, TimeDistributed, Dense, 
@@ -148,9 +154,9 @@ class EMG_LSTM_VAE_Trainer:
             )
         ])
         
-        # 编译模型
+        # 编译模型（使用legacy optimizer避免XLA问题）
         model.compile(
-            optimizer=tf.keras.optimizers.Adam(learning_rate=0.001),
+            optimizer=tf.keras.optimizers.legacy.Adam(learning_rate=0.001),
             loss='mse',
             metrics=['mae']
         )
@@ -419,7 +425,7 @@ def main():
     )
     
     # 加载数据
-    X_train, X_val, X_test, y_train, y_val, y_test = trainer.load_data('emg_data.npz')
+    X_train, X_val, X_test, y_train, y_val, y_test = trainer.load_data('emg_data_shift45.npz')
     
     # 构建模型
     trainer.build_model(
