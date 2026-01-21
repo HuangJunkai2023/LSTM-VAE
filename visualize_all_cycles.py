@@ -109,8 +109,8 @@ def main():
             # 原始形状: (960, 201, 12), 处理后: (960, 200, 10)
             data = data[:, 1:, 1:-1]
             
-            # 循环右移 45%：将数据在时间维度上右移，移出部分补到左边
-            shift_amount = int(data.shape[1] * 0.45)  # 45% of timesteps
+            # 循环右移 50%：将数据在时间维度上右移，移出部分补到左边
+            shift_amount = int(data.shape[1] * 0.50)  # 50% of timesteps
             data = np.roll(data, shift_amount, axis=1)
             
             # 绘制图: 所有周期曲线 (10个子图，每个肌肉一个)

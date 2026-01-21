@@ -425,7 +425,7 @@ def main():
     )
     
     # 加载数据
-    X_train, X_val, X_test, y_train, y_val, y_test = trainer.load_data('emg_data_shift45.npz')
+    X_train, X_val, X_test, y_train, y_val, y_test = trainer.load_data('emg_data_shift50.npz')
     
     # 构建模型
     trainer.build_model(

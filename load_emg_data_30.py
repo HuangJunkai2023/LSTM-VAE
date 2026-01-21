@@ -69,8 +69,8 @@ class EMGDataLoader:
             for j in range(n_muscles):
                 downsampled_data[i, :, j] = resample(data[i, :, j], target_timesteps)
         
-        # 循环右移 45%：将数据在时间维度上右移，移出部分补到左边
-        shift_amount = int(target_timesteps * 0.45)  # 45% of timesteps
+        # 循环右移 50%：将数据在时间维度上右移，移出部分补到左边
+        shift_amount = int(target_timesteps * 0.50)  # 50% of timesteps
         downsampled_data = np.roll(downsampled_data, shift_amount, axis=1)
         
         return downsampled_data.astype(np.float32)
