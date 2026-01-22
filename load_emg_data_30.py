@@ -219,7 +219,7 @@ class EMGDataLoader:
         准备 3D 数据 (n_samples, timesteps, n_features)
         用于 LSTM 模型
         
-对每个步态周期独立进行 MinMax 归一化
+        对每个步态周期的每个肌肉独立进行 MinMax 归一化
         
         Parameters
         ----------
@@ -229,13 +229,13 @@ class EMGDataLoader:
         Returns
         -------
         X : ndarray, shape (n_samples, timesteps, n_muscles)
-            所有被试的已归一化 3D 数据（每个周期独立归一化）
+            所有被试的已归一化 3D 数据（每个周期的每个肌肉独立归一化）
         subject_labels : ndarray
             每个样本对应的被试标签
         data_info : dict
             数据统计信息
         """
-        print("\nPreparing 3D data for LSTM (cycle-wise normalization)...")
+        print("\nPreparing 3D data for LSTM (muscle-wise normalization per cycle)...")
         
         all_samples = []
         all_labels = []
@@ -251,22 +251,24 @@ class EMGDataLoader:
             
             print(f"\n{subject_id}: {data.shape}")
             
-            # 对每个周期独立进行归一化
+            # 对每个周期的每个肌肉独立进行归一化
             normalized_data = np.zeros_like(data, dtype=np.float32)
             
             for cycle_idx in range(n_cycles):
                 cycle_data = data[cycle_idx, :, :]  # (timesteps, n_muscles)
                 
-                # 计算该周期的全局 min 和 max
-                cycle_min = cycle_data.min()
-                cycle_max = cycle_data.max()
-                
-                # MinMax 归一化
-                if cycle_max > cycle_min:
-                    normalized_data[cycle_idx, :, :] = (cycle_data - cycle_min) / (cycle_max - cycle_min)
-                else:
-                    # 如果 min == max，设置为 0.5（中值）
-                    normalized_data[cycle_idx, :, :] = 0.5
+                # 对每个肌肉通道独立进行归一化
+                for muscle_idx in range(n_muscles):
+                    muscle_data = cycle_data[:, muscle_idx]  # (timesteps,)
+                    muscle_min = muscle_data.min()
+                    muscle_max = muscle_data.max()
+                    
+                    # MinMax 归一化
+                    if muscle_max > muscle_min:
+                        normalized_data[cycle_idx, :, muscle_idx] = (muscle_data - muscle_min) / (muscle_max - muscle_min)
+                    else:
+                        # 如果 min == max，设置为 0.5（中值）
+                        normalized_data[cycle_idx, :, muscle_idx] = 0.5
             
             print(f"  Normalized range: [{normalized_data.min():.4f}, {normalized_data.max():.4f}]")
             
